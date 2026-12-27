@@ -1,0 +1,185 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /*******************************************************************************
+4          | Program Name: defaults.sas
+5          |
+6          | Program Version: 00.01
+7          |
+8          | Program Purpose: Study level defaults
+9          |
+10         ********************************************************************************/
+11         options nofmterr validvarname = upcase;
+NOTE: Option VALIDVARNAME changed to UPCASE.
+12
+13
+14
+15
+16
+17         options missing = ' ' validvarname=upcase;
+NOTE: Option MISSING changed to  .
+NOTE: Option VALIDVARNAME changed to UPCASE.
+18
+19         *** Formats **;
+20         proc format;
+21                picture percfmt (round)
+22                       . ='    '    (noedit)
+23                       0 ='    '    (noedit)
+24                   0<-<1 ='(<1%)'   (noedit)
+25                  1-<9.5 =' 0%)'    (prefix='(')
+26                9.5-99.5 =' 00%)'   (prefix='(')
+27              99.5<-<100 ='(>99%)'  (noedit)
+28                     100 =' 000%)'  (prefix='(')
+29                   other = '*' (noedit)
+30                   ;
+31
+32         ** Treatment variable formats **;
+33         	value $trtfmt (multilabel)
+34         		'C1' = 'C1'
+35         		'C2' = 'C2'
+36         		'C3' = 'C3'
+37         		'C4' = 'C4'
+38         		'C5' = 'C5'
+39         		'C6' = 'C6'
+40         /* 		'C2', 'C3', 'C4' = 'C5' */
+41         /* 		'C1', 'C2', 'C3', 'C4' = 'C6' */
+42         		;
+43
+44         	value $trtdmyfmt (multilabel)
+45         		'C1' = 'C1'
+46         		'C2' = 'C2'
+47         		'C3' = 'C3'
+48         		'C4' = 'C4'
+49         		'C2', 'C3', 'C4' = 'C5'
+50         		'C1', 'C2', 'C3', 'C4' = 'C6'
+51         		;
+52
+53         	invalue statsfmts
+54         		'N' = 1
+55         		'MEAN' = 2
+56         		'SD' = 3
+57         		'MEDIAN' = 4
+58         		'MIN' = 5
+59         		'MAX' = 6
+60         		;
+61
+62         	value statsfmt
+63         		0 = 'n'
+64         		20 = 'Mean'
+65         		30 = 'SD'
+66         		40 = 'Median'
+67         		50 = 'Min.'
+68         		60 = 'Max.'
+69         		;
+70
+71             value occfmt (multilabel)
+72                 1-high = 'n'
+73                 1 = 'One'
+74                 2 = 'Two'
+75                 3-high = 'Three or more'
+76                 ;
+77
+78             invalue occsortfmt
+79             	'n' = 1
+80             	'One' = 2
+81             	'Two' = 3
+82             	'Three or more' = 4
+83             	;
+84
+85             value $outfmt (multilabel)
+86         		'FATAL', 'NOT RECOVERED/NOT RESOLVED', 'RECOVERED/RESOLVED', 'RECOVERED/RESOLVED WITH SEQUELAE', 'RECOVERING/RESOLVING', 'UNKNOWN' = 'n'
+87         		'FATAL' = 'Fatal'
+88         		'NOT RECOVERED/NOT RESOLVED' = 'Not Recovered/Not Resolved'
+89         		'RECOVERED/RESOLVED' = 'Recovered/Resolved'
+90         		'RECOVERED/RESOLVED WITH SEQUELAE' = 'Recovered/Resolved w/ sequelae'
+91         		'RECOVERING/RESOLVING' = 'Recovering/Resolving'
+92         		'UNKNOWN' = 'Unknown'
+93         		;
+94
+95         	invalue outsortfmt
+96         		'n' = 1
+97         		'Fatal' = 6
+98         		'Not Recovered/Not Resolved' = 4
+99         		'Recovered/Resolved' = 2
+100        		'Recovered/Resolved w/ sequelae' = 5
+101        		'Recovering/Resolving' = 3
+102        		'Unknown' = 7
+103        		;
+104
+105        	value $aetoxgrfmt (multilabel)
+106        		'1', '2', '3', '4', '5' = 'n'
+107        		'1' = 'Grade 1'
+108        		'2' = 'Grade 2'
+109        		'3' = 'Grade 3'
+110        		'4' = 'Grade 4'
+111        		'5' = 'Grade 5'
+112        		;
+113
+114        	invalue aetoxsortfmt
+115        		'n' = 1
+116        		'Grade 1' = 2
+117        		'Grade 2' = 3
+118        		'Grade 3' = 4
+119        		'Grade 4' = 5
+120        		'Grade 5' = 6
+121        		;
+122        run;
+NOTE: Format PERCFMT has been output.
+NOTE: Format $TRTFMT has been output.
+NOTE: Format $TRTDMYFMT has been output.
+NOTE: Informat STATSFMTS has been output.
+NOTE: Format STATSFMT has been output.
+NOTE: Format OCCFMT has been output.
+NOTE: Informat OCCSORTFMT has been output.
+NOTE: Format $OUTFMT has been output.
+NOTE: Informat OUTSORTFMT has been output.
+NOTE: Format $AETOXGRFMT has been output.
+NOTE: Informat AETOXSORTFMT has been output.
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+123
+124        *** Default ADSL common variables **;
+125        %let default_adsl_comvar = studyid usubjid subjid siteid age ageu sex race raceoth ethnic ittfl mittfl armcd arm actarmcd actarm
+126                       trt01p trt02p trt01a trt02a trtseqp trtseqa trtsdt trtsdtm trtedt trtedtm tr01sdt tr02sdt icf01dt
+127                       icf02dt aph01dt aph02dt ch01sdt ch02sdt rfpendt dthdt;
+128
+129        *** Default bigN dataset **;
+130        %let default_bign_ds = adsl;
+131
+132        *** Default treatment variable **;
+133        %let default_trtvar=armcd;
+134
+135        *** Default treatment display **;
+136        %let default_trt_display = C1 C2 C3 C4 | C2 C3 C4 = C5 | C1 C2 C3 C4 = C6;
+137
+138
+139
+140        *** Macro programs **;
+141
+142
+143
+144        data check;
+145          input trt $ outc $30.;
+146          datalines;
+149        ;
+150        run;
+
+NOTE: The data set WORK.CHECK has 2 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+151        proc print data=check; format trt $trtdmyfmt.; run;
+
+NOTE: There were 2 observations read from the data set WORK.CHECK.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+152        %put &default_trtvar &default_bign_ds;
+armcd adsl
